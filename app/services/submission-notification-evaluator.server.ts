@@ -914,13 +914,15 @@ function formatDateTime(value?: string | null): string {
     return value;
   }
 
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString("en-AU", {
     year: "numeric",
     month: "short",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "UTC",
+    hour12: true,
+    timeZone: "Australia/Melbourne",
+    timeZoneName: "short",
   });
 }
 
