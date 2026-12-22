@@ -240,12 +240,26 @@ export class DraftOrderLifecycleNotificationEvaluatorService {
     const text = buildLifecycleTextBody(mergedDraft, lifecycleState);
     const html = buildLifecycleHtmlBody(mergedDraft, lifecycleState);
 
+    // Copy the approver only on the existing draft-approved confirmation.
+    // Edited and rejected notifications retain their existing recipients.
+    const approverEmail =
+      lifecycleState === "approved"
+        ? normalizeEmail(mergedDraft.approverEmail)
+        : null;
+
+    const ccEmail =
+      approverEmail && approverEmail !== creatorEmail
+        ? approverEmail
+        : undefined;
+
     const sendResult = await approvalEmailService.send({
       to: creatorEmail,
+      ...(ccEmail ? { cc: ccEmail } : {}),
       subject,
       text,
       html,
     });
+
 
     if (!sendResult.ok) {
       logger.error(

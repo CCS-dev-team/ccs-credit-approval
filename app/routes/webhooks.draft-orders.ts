@@ -1,4 +1,4 @@
-import type { ActionFunctionArgs } from "@remix-run/node";
+import type { ActionFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
 import { logger } from "../lib/logger.server";
 import { processDraftOrderLifecycleNotification } from "../services/process-draft-order-lifecycle-notification.server";

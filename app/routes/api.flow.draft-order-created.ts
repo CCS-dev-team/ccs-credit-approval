@@ -41,7 +41,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     "GET is not supported for Flow draft order created endpoint",
   );
 
-  return Response.json<ErrorResponse>(
+  return errorResponse(
     {
       ok: false,
       errorCode: "METHOD_NOT_ALLOWED",
@@ -53,7 +53,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
   if (request.method.toUpperCase() !== "POST") {
-    return Response.json<ErrorResponse>(
+    return errorResponse(
       {
         ok: false,
         errorCode: "METHOD_NOT_ALLOWED",
@@ -66,7 +66,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const authorizationHeader = request.headers.get("authorization");
 
   if (!isAuthorizedBearerToken(authorizationHeader, config.FLOW_SHARED_SECRET)) {
-    return Response.json<ErrorResponse>(
+    return errorResponse(
       {
         ok: false,
         errorCode: "UNAUTHORIZED",
@@ -90,7 +90,7 @@ export async function action({ request }: ActionFunctionArgs) {
       "Invalid JSON body received for Flow draft order created endpoint",
     );
 
-    return Response.json<ErrorResponse>(
+    return errorResponse(
       {
         ok: false,
         errorCode: "BAD_REQUEST",
@@ -130,7 +130,7 @@ export async function action({ request }: ActionFunctionArgs) {
   );
 
   if (!draftOrderId || !shopDomain) {
-    return Response.json<ErrorResponse>(
+    return errorResponse(
       {
         ok: false,
         errorCode: "BAD_REQUEST",
@@ -217,7 +217,7 @@ export async function action({ request }: ActionFunctionArgs) {
         "Draft order created Flow request failed with known error",
       );
 
-      return Response.json<ErrorResponse>(
+      return errorResponse(
         {
           ok: false,
           errorCode: error.code,
@@ -240,7 +240,7 @@ export async function action({ request }: ActionFunctionArgs) {
       "Draft order created Flow request failed with unhandled error",
     );
 
-    return Response.json<ErrorResponse>(
+    return errorResponse(
       {
         ok: false,
         errorCode: "INTERNAL_ERROR",
@@ -329,4 +329,10 @@ function serializeUnknownError(error: unknown) {
     type: typeof error,
     value: error,
   };
+}
+function errorResponse(
+  body: ErrorResponse,
+  init?: ResponseInit,
+): Response {
+  return Response.json(body, init);
 }
